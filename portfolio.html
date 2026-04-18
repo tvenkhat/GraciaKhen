@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio — Gracia-Khen</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <!-- Shared stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+
+  <style>
+    /* ── Portfolio-page-specific styles ── */
+
+    /* Page hero */
+    .port-hero {
+      min-height: 52vh;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 0 4rem 5rem;
+      position: relative; overflow: hidden;
+    }
+    .port-hero-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 30% 60%, rgba(184,151,58,0.07) 0%, transparent 70%),
+                  linear-gradient(160deg, #0c0c0b 0%, #141410 100%);
+    }
+    .port-hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(184,151,58,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(184,151,58,0.04) 1px, transparent 1px);
+      background-size: 80px 80px;
+      mask-image: radial-gradient(ellipse at 40% 60%, black 20%, transparent 75%);
+    }
+    .port-back {
+      position: relative; z-index: 2;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--muted); text-decoration: none;
+      margin-bottom: 2rem;
+      transition: color 0.25s;
+      opacity: 0; animation: fadeUp 0.6s 0.2s forwards;
+    }
+    .port-back:hover { color: var(--gold); }
+    .port-hero-eyebrow {
+      font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 1rem;
+      position: relative; z-index: 2;
+      opacity: 0; animation: fadeUp 0.7s 0.35s forwards;
+    }
+    .port-hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 7vw, 6.5rem);
+      line-height: 1; letter-spacing: -0.03em;
+      position: relative; z-index: 2;
+      opacity: 0; animation: fadeUp 0.8s 0.5s forwards;
+    }
+    .port-hero-title em { color: var(--gold); font-style: italic; }
+    .port-hero-sub {
+      margin-top: 1.5rem; max-width: 520px;
+      font-size: 1rem; line-height: 1.7;
+      color: rgba(247,245,240,0.55);
+      position: relative; z-index: 2;
+      opacity: 0; animation: fadeUp 0.8s 0.65s forwards;
+    }
+
+    /* Stats bar */
+    .port-stats-bar {
+      display: flex; gap: 0; border-top: 0.5px solid var(--border);
+      border-bottom: 0.5px solid var(--border);
+      background: rgba(184,151,58,0.02);
+    }
+    .port-stat {
+      flex: 1; padding: 1.8rem 2rem;
+      border-right: 0.5px solid var(--border);
+      opacity: 0; animation: fadeUp 0.7s forwards;
+    }
+    .port-stat:last-child { border-right: none; }
+    .port-stat:nth-child(1) { animation-delay: 0.8s; }
+    .port-stat:nth-child(2) { animation-delay: 0.9s; }
+    .port-stat:nth-child(3) { animation-delay: 1.0s; }
+    .port-stat:nth-child(4) { animation-delay: 1.1s; }
+    .port-stat-num {
+      font-family: var(--font-display);
+      font-size: 2rem; color: var(--gold); line-height: 1;
+    }
+    .port-stat-label {
+      font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--muted); margin-top: 0.3rem;
+    }
+
+    /* Main content area */
+    .port-main { padding: 5rem 4rem 6rem; background: var(--dark); }
+
+    /* Filter bar */
+    .portfolio-filters {
+      display: flex; gap: 0.6rem; flex-wrap: wrap;
+      margin-bottom: 3.5rem;
+    }
+    .pf-btn {
+      background: transparent;
+      border: 0.5px solid var(--border);
+      color: var(--muted);
+      padding: 0.55rem 1.3rem;
+      border-radius: 2px;
+      font-family: var(--font-body); font-size: 0.78rem;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      cursor: none; transition: all 0.25s;
+    }
+    .pf-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .pf-btn.active {
+      background: var(--gold); border-color: var(--gold);
+      color: var(--black);
+    }
+
+    /* Portfolio grid */
+    .portfolio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    /* Portfolio card */
+    .portfolio-card {
+      border: 0.5px solid var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+      background: var(--black);
+      transition: border-color 0.3s, transform 0.35s;
+      cursor: none;
+    }
+    .portfolio-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-6px);
+    }
+    .portfolio-card.hidden {
+      display: none;
+    }
+    .portfolio-card-img {
+      position: relative;
+      height: 200px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .portfolio-card-img::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(12,12,11,0.6) 0%, transparent 60%);
+    }
+    .portfolio-placeholder-icon {
+      font-size: 3.5rem;
+      opacity: 0.45;
+      transition: transform 0.4s, opacity 0.4s;
+      z-index: 1;
+    }
+    .portfolio-card:hover .portfolio-placeholder-icon {
+      transform: scale(1.12);
+      opacity: 0.6;
+    }
+    .portfolio-card-label {
+      position: absolute; top: 1rem; left: 1rem;
+      font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase;
+      padding: 0.3rem 0.75rem;
+      background: rgba(184,151,58,0.15);
+      border: 0.5px solid rgba(184,151,58,0.3);
+      color: var(--gold); border-radius: 1px; z-index: 2;
+    }
+
+    /* Featured badge */
+    .portfolio-card.featured .portfolio-card-img {
+      height: 240px;
+    }
+    .featured-badge {
+      position: absolute; top: 1rem; right: 1rem;
+      font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+      padding: 0.3rem 0.7rem;
+      background: var(--gold); color: var(--black);
+      border-radius: 1px; z-index: 2; font-weight: 500;
+    }
+
+    .portfolio-card-body { padding: 1.6rem; }
+    .portfolio-tags {
+      display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;
+    }
+    .portfolio-tags span {
+      font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 0.25rem 0.65rem;
+      background: rgba(255,255,255,0.04);
+      border: 0.5px solid var(--border);
+      border-radius: 1px; color: var(--muted);
+    }
+    .portfolio-card-body h3 {
+      font-size: 1.05rem; font-weight: 500;
+      margin-bottom: 0.65rem; line-height: 1.3;
+    }
+    .portfolio-card-body p {
+      font-size: 0.83rem; color: var(--muted); line-height: 1.7;
+      margin-bottom: 1.4rem;
+    }
+    .portfolio-card-footer {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      border-top: 0.5px solid var(--border); padding-top: 1.2rem;
+    }
+    .portfolio-result { }
+    .result-num {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 1.6rem; color: var(--gold); line-height: 1;
+    }
+    .result-label {
+      font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--muted); margin-top: 0.2rem;
+    }
+    .portfolio-link {
+      font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--gold); text-decoration: none;
+      border-bottom: 1px solid rgba(184,151,58,0.3);
+      padding-bottom: 2px;
+      transition: border-color 0.3s, opacity 0.3s;
+      white-space: nowrap;
+    }
+    .portfolio-link:hover { border-color: var(--gold); }
+
+    /* Empty state */
+    .portfolio-empty {
+      display: none; grid-column: 1 / -1;
+      padding: 5rem 2rem; text-align: center;
+    }
+    .portfolio-empty.visible { display: block; }
+    .portfolio-empty p {
+      color: var(--muted); font-size: 0.95rem;
+    }
+
+    /* CTA strip at bottom */
+    .port-cta {
+      margin-top: 5rem; padding: 3.5rem;
+      border: 0.5px solid var(--border); border-radius: 2px;
+      background: rgba(184,151,58,0.03);
+      display: flex; align-items: center; justify-content: space-between; gap: 2rem;
+    }
+    .port-cta h3 {
+      font-family: var(--font-display);
+      font-size: 1.8rem; letter-spacing: -0.02em;
+    }
+    .port-cta h3 em { color: var(--gold); font-style: italic; }
+    .port-cta p {
+      color: var(--muted); font-size: 0.9rem; margin-top: 0.5rem; line-height: 1.6;
+    }
+
+    /* Footer strip */
+    .port-footer {
+      background: var(--black);
+      border-top: 0.5px solid var(--border);
+      padding: 2rem 4rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .port-footer p { font-size: 0.78rem; color: var(--muted); }
+    .port-footer a {
+      font-size: 0.78rem; color: var(--muted); text-decoration: none;
+      transition: color 0.25s;
+    }
+    .port-footer a:hover { color: var(--gold); }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .port-hero { padding: 0 2rem 4rem; }
+      .port-stats-bar { flex-wrap: wrap; }
+      .port-stat { flex: 1 1 50%; border-bottom: 0.5px solid var(--border); }
+      .port-main { padding: 3.5rem 2rem 5rem; }
+      .portfolio-grid { grid-template-columns: 1fr; }
+      .port-cta { flex-direction: column; text-align: center; }
+      .port-footer { flex-direction: column; gap: 0.75rem; text-align: center; }
+      nav { padding: 1.2rem 2rem; }
+      nav.scrolled { padding: 1rem 2rem; }
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom Cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursor-ring"></div>
+
+  <!-- ─── NAVIGATION ─── -->
+  <nav id="navbar">
+    <a href="index.html" class="nav-logo">Gracia<span>-Khen</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html#home">Home</a></li>
+      <li><a href="index.html#about">About</a></li>
+      <li><a href="index.html#services">Services</a></li>
+      <li><a href="index.html#training">Training</a></li>
+      <li><a href="portfolio.html" style="color:var(--gold);">Portfolio</a></li>
+      <li><a href="index.html#contact" class="nav-cta">Get in Touch</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html#home"     onclick="closeMobile()">Home</a>
+    <a href="index.html#about"    onclick="closeMobile()">About</a>
+    <a href="index.html#services" onclick="closeMobile()">Services</a>
+    <a href="index.html#training" onclick="closeMobile()">Training</a>
+    <a href="portfolio.html"      onclick="closeMobile()">Portfolio</a>
+    <a href="index.html#contact"  onclick="closeMobile()">Contact</a>
+  </div>
+
+  <!-- ─── PAGE HERO ─── -->
+  <div class="port-hero">
+    <div class="port-hero-bg"></div>
+    <div class="port-hero-grid"></div>
+    <a href="index.html" class="port-back">← Back to main site</a>
+    <p class="port-hero-eyebrow">Our Work · Since 2012</p>
+    <h1 class="port-hero-title">Client<br><em>Portfolio</em></h1>
+    <p class="port-hero-sub">Real projects. Measurable outcomes. From fintech to healthcare, here's how we've helped organizations build, scale, and transform.</p>
+  </div>
+
+  <!-- ─── STATS BAR ─── -->
+  <div class="port-stats-bar">
+    <div class="port-stat">
+      <div class="port-stat-num">50+</div>
+      <div class="port-stat-label">Projects delivered</div>
+    </div>
+    <div class="port-stat">
+      <div class="port-stat-num">12+</div>
+      <div class="port-stat-label">Industries served</div>
+    </div>
+    <div class="port-stat">
+      <div class="port-stat-num">98%</div>
+      <div class="port-stat-label">Client retention</div>
+    </div>
+    <div class="port-stat">
+      <div class="port-stat-num">200+</div>
+      <div class="port-stat-label">Enterprise clients</div>
+    </div>
+  </div>
+
+  <!-- ─── MAIN CONTENT ─── -->
+  <main class="port-main">
+
+    <!-- Filter buttons -->
+    <div class="portfolio-filters reveal">
+      <button class="pf-btn active" data-filter="all">All Projects</button>
+      <button class="pf-btn" data-filter="software">Software Dev</button>
+      <button class="pf-btn" data-filter="cloud">Cloud</button>
+      <button class="pf-btn" data-filter="ai">AI & Data</button>
+      <button class="pf-btn" data-filter="consulting">Consulting</button>
+      <button class="pf-btn" data-filter="training">Training</button>
+    </div>
+
+    <!-- Cards grid -->
+    <div class="portfolio-grid" id="portfolioGrid">
+
+      <!-- 1 -->
+      <div class="portfolio-card featured reveal" data-category="software">
+        <div class="portfolio-card-img" style="background: linear-gradient(135deg, #0e1f0e, #1a3a1a);">
+          <div class="portfolio-card-label">Fintech</div>
+          <div class="featured-badge">Featured</div>
+          <div class="portfolio-placeholder-icon">💳</div>
+        </div>
+        <div class="portfolio-card-body">
+          <div class="portfolio-tags">
+            <span>React</span><span>Node.js</span><span>PostgreSQL</span><span>Stripe</span>
+          </div>
+          <h3>Payment Gateway Platform</h3>
+          <p>Built a scalable payment processing system for a leading fintech startup, handling 2M+ transactions per month with 99.99% uptime and PCI-DSS compliance.</p>
+          <div class="portfolio-card-footer">
+            <div class="portfolio-result">
+              <span class="result-num">2M+</span>
+              <span class="result-label">Transactions / month</span>
+            </div>
+            <a href="index.html#contact" class="portfolio-link">Discuss this →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 -->
+      <div class="portfolio-card featured reveal" data-category="cloud">
+        <div class="portfolio-card-img" style="background: linear-gradient(135deg, #0e0e1f, #0e1a2a);">
+          <div class="portfolio-card-label">Healthcare</div>
+          <div class="featured-badge">Featured</div>
+          <div class="portfolio-placeholder-icon">🏥</div>
+        </div>
+        <div class="portfolio-card-body">
+          <div class="portfolio-tags">
+            <span>AWS</span><span>Terraform</span><span>Kubernetes</span><span>HIPAA</span>
+          </div>
+          <h3>Cloud Migration — HealthFirst</h3>
+          <p>Migrated a healthcare provider's on-premise infrastructure to AWS with zero downtime, achieving HIPAA compliance and 40% cost reduction within 6 months.</p>
+          <div class="portfolio-card-footer">
+            <div class="portfolio-result">
+              <span class="result-num">40%</span>
+              <span class="result-label">Cost reduction</span>
+            </div>
+            <a href="index.html#contact" class="portfolio-link">Discuss this →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 -->
+      <div class="portfolio-card reveal" data-category="ai">
+        <div class="portfolio-card-img" style="background: linear-gradient(135deg, #1f0e0e, #2a1a0e);">
+          <div class="portfolio-card-label">E-Commerce</div>
+          <div class="portfolio-placeholder-icon">🤖</div>
+        </div>
+        <div class="portfolio-card-body">
+          <div class="portfolio-tags">
+            <span>Python</span><span>TensorFlow</span><span>Spark</span>
+          </div>
+          <h3>AI Recommendation Engine</h3>
+          <p>Designed and deployed a real-time product recommendation engine for a retail platform, boosting average order value by 28% within 90 days of launch.</p>
+          <div class="portfolio-card-footer">
+            <div class="portfolio-result">
+              <span class="result-num">28%</span>
+              <span class="result-label">Higher order value</span>
+            </div>
+            <a href="index.html#contact" class="portfolio-link">Discuss this →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 -->
+      <div class="portfolio-card reveal" data-category="consulting">
+        <div class="portfolio-card-img" style="background: linear-gradient(135deg, #0e1f1f, #0e2a1a);">
+          <div class="portfolio-card-label">Logistics</div>
+          <div class="portfolio-placeholder-icon">🚚</div>
+        </div>
+        <div class="portfolio-card-body">
+          <div class="portfolio-tags">
+            <span>Strategy</span><span>DevOps</span><span>Agile</span>
+          </div>
+          <h3>Digital Transformation — LogiCorp</h3>
+          <p>Led a 12-month digital transformation engagement for a 500-person logistics company, reducing manual processes by 65% through targeted automation.</p>
+          <div class="portfolio-card-footer">
+            <div class="portfolio-result">
+              <span class="result-num">65%</span>
+              <span class="result-label">Process automation</span>
+            </div>
+            <a href="index.html#contact" class="portfolio-link">Discuss this →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 -->
+      <div class="portfolio-card reveal" data-category="software">
+        <div class="portfolio-card-img" style="background: linear-gradient(135deg, #1f1f0e, #2a2a0e);">
+          <div class="portfolio-card-label">EdTech</div>
+          <div class="portfolio-placeholder-icon">🎓</div>
+        </div>
+        <div class="portfolio-card-body">
+          <div class="portfolio-tags">
+            <span>Vue.js</span><span>Django</span><span>Redis</span>
+          </div>
+          <h3>LMS Platform — EduTrack</h3>
+          <p>Built a full-featured learning management system supporting 50,000+ concurrent learners with live sessions, assessments, and real-time analytics dashboards.</p>
+          <div class="portfolio-card-footer">
+            <div class="portfolio-result">
+              <span class="result-num">50K+</span>
+              <span class="result-label">Concurrent users</span>
+            </div>
+            <a href="index.html#contact" class="portfolio-link">Discuss this →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 -->
+      <div class="portfolio-card reveal" data-category="ai">
+        <div class="portfolio-card-img" style="background: linear-gradient(135deg, #0e0e1f, #1a0e2a);">
+          <div class="portfolio-card-label">Banking</div>
+          <div class="portfolio-placeholder-icon">📊</div>
+        </div>
+        <div class="portfolio-card-body">
+          <div class="portfolio-tags">
+            <span>Python</span><span>Snowflake</span><span>dbt</span>
+          </div>
+          <h3>Real-Time Analytics — FinEdge</h3>
+          <p>Engineered a real-time data warehouse and BI layer for a banking client, cutting report generation from 4 hours to under 30 seconds across 200+ dashboards.</p>
+          <div class="portfolio-card-footer">
+            <div class="portfolio-result">
+              <span class="result-num">480×</span>
+              <span class="result-label">Faster reporting</span>
+            </div>
+            <a href="index.html#contact" class="portfolio-link">Discuss this →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7 -->
+      <div class="portfolio-card reveal" data-category="training">
+        <div class="portfolio-card-img" style="background: linear-gradient(135deg, #1a0e1f, #2a0e2a);">
+          <div class="portfolio-card-label">Manufacturing</div>
+          <div class="portfolio-placeholder-icon">🏭</div>
+        </div>
+        <div class="portfolio-card-body">
+          <div class="portfolio-tags">
+            <span>Salesforce</span><span>Training</span><span>CRM</span>
+          </div>
+          <h3>Salesforce Upskilling — ManuCo</h3>
+          <p>Delivered a 10-week Salesforce Administrator and Developer training program for 120 employees at a manufacturing conglomerate, achieving 94% certification pass rate.</p>
+          <div class="portfolio-card-footer">
+            <div class="portfolio-result">
+              <span class="result-num">94%</span>
+              <span class="result-label">Certification pass rate</span>
+            </div>
+            <a href="index.html#contact" class="portfolio-link">Discuss this →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8 -->
+      <div class="portfolio-card reveal" data-category="cloud">
+        <div class="portfolio-card-img" style="background: linear-gradient(135deg, #0e1a0e, #1a2a0e);">
+          <div class="portfolio-card-label">Retail</div>
+          <div class="portfolio-placeholder-icon">☁️</div>
+        </div>
+        <div class="portfolio-card-body">
+          <div class="portfolio-tags">
+            <span>Azure</span><span>Docker</span><span>CI/CD</span>
+          </div>
+          <h3>DevOps Transformation — RetailX</h3>
+          <p>Implemented end-to-end DevOps pipelines on Azure for a retail chain, reducing release cycles from 6 weeks to 2 days and cutting deployment failures by 80%.</p>
+          <div class="portfolio-card-footer">
+            <div class="portfolio-result">
+              <span class="result-num">80%</span>
+              <span class="result-label">Fewer deployment failures</span>
+            </div>
+            <a href="index.html#contact" class="portfolio-link">Discuss this →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9 -->
+      <div class="portfolio-card reveal" data-category="consulting">
+        <div class="portfolio-card-img" style="background: linear-gradient(135deg, #1f0e1a, #2a0e1a);">
+          <div class="portfolio-card-label">Government</div>
+          <div class="portfolio-placeholder-icon">🏛️</div>
+        </div>
+        <div class="portfolio-card-body">
+          <div class="portfolio-tags">
+            <span>Strategy</span><span>Security</span><span>Compliance</span>
+          </div>
+          <h3>IT Strategy — State Agency</h3>
+          <p>Delivered a comprehensive 3-year IT modernization roadmap for a state government agency, prioritizing security, citizen experience, and interoperability.</p>
+          <div class="portfolio-card-footer">
+            <div class="portfolio-result">
+              <span class="result-num">3-yr</span>
+              <span class="result-label">Modernization roadmap</span>
+            </div>
+            <a href="index.html#contact" class="portfolio-link">Discuss this →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty state -->
+      <div class="portfolio-empty" id="portfolioEmpty">
+        <p>No projects found in this category yet.<br>
+          <a href="index.html#contact" style="color:var(--gold);">Get in touch</a> to discuss your requirements.</p>
+      </div>
+
+    </div><!-- /portfolio-grid -->
+
+    <!-- Bottom CTA -->
+    <div class="port-cta reveal">
+      <div>
+        <h3>Have a project in <em>mind?</em></h3>
+        <p>Let's talk about how we can help you achieve the same kind of results.</p>
+      </div>
+      <a href="index.html#contact" class="btn-primary">Start a conversation →</a>
+    </div>
+
+  </main>
+
+  <!-- ─── FOOTER STRIP ─── -->
+  <footer class="port-footer">
+    <p>© 2026 Gracia-Khen Technologies Pvt. Ltd.</p>
+    <a href="index.html">← Back to main site</a>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="main.js"></script>
+  <script>
+    /* ── Portfolio filter ── */
+    (function initFilter() {
+      const buttons = document.querySelectorAll('.pf-btn');
+      const cards   = document.querySelectorAll('.portfolio-card[data-category]');
+      const empty   = document.getElementById('portfolioEmpty');
+
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          /* update active state */
+          buttons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          const filter = btn.dataset.filter;
+          let visible  = 0;
+
+          cards.forEach(card => {
+            const match = filter === 'all' || card.dataset.category === filter;
+            card.classList.toggle('hidden', !match);
+            if (match) visible++;
+          });
+
+          empty.classList.toggle('visible', visible === 0);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
